@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroFuzzy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">⟨f⟩</span>
+    <span class="logo-text">AgroFuzzy</span>
+  </div>
+  <p class="tagline">Sistem Inferensi Fuzzy · Rekomendasi Dosis Pupuk Padi</p>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Berapa dosis<br><em>pupuk yang tepat</em><br>untuk lahanmu?</h1>
+      <p>Masukkan kondisi tanah sawahmu. Sistem fuzzy Mamdani kami akan menghitung dosis pupuk nitrogen optimal berdasarkan kadar N, pH, dan kelembaban tanah.</p>
+    </div>
+    <div class="hero-art">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="rice-art">
+        <circle cx="100" cy="100" r="80" fill="none" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 6" opacity="0.4"/>
+        <circle cx="100" cy="100" r="55" fill="none" stroke="var(--green)" stroke-width="1" opacity="0.3"/>
+        <circle cx="100" cy="100" r="30" fill="var(--green)" opacity="0.1"/>
+        <!-- stalks -->
+        <line x1="100" y1="130" x2="100" y2="175" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="85"  y1="135" x2="75"  y2="170" stroke="var(--green)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="115" y1="135" x2="125" y2="170" stroke="var(--green)" stroke-width="2" stroke-linecap="round"/>
+        <!-- grains -->
+        <ellipse cx="100" cy="112" rx="5" ry="9" fill="var(--gold)" opacity="0.9"/>
+        <ellipse cx="90"  cy="118" rx="4" ry="8" fill="var(--gold)" opacity="0.8"/>
+        <ellipse cx="110" cy="118" rx="4" ry="8" fill="var(--gold)" opacity="0.8"/>
+        <ellipse cx="83"  cy="128" rx="4" ry="7" fill="var(--gold)" opacity="0.7"/>
+        <ellipse cx="117" cy="128" rx="4" ry="7" fill="var(--gold)" opacity="0.7"/>
+        <!-- leaf -->
+        <path d="M100 130 Q80 105 90 80" stroke="var(--green)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M100 130 Q120 105 110 80" stroke="var(--green)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- center dot -->
+        <circle cx="100" cy="100" r="5" fill="var(--green)" opacity="0.6"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="card-grid">
+    <!-- INPUT CARD -->
+    <div class="card input-card">
+      <div class="card-label">01 · Parameter Tanah</div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <label for="nitrogen">Kadar Nitrogen</label>
+          <span class="value-badge" id="nitrogen-val">50 <small>mg/kg</small></span>
+        </div>
+        <div class="slider-track">
+          <input type="range" id="nitrogen" min="0" max="100" value="50" step="1">
+          <div class="slider-labels"><span>Rendah (0)</span><span>Tinggi (100)</span></div>
+        </div>
+        <div class="mf-mini" id="mf-nitrogen"></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <label for="ph">pH Tanah</label>
+          <span class="value-badge" id="ph-val">6.5 <small>pH</small></span>
+        </div>
+        <div class="slider-track">
+          <input type="range" id="ph" min="4.0" max="9.0" value="6.5" step="0.1">
+          <div class="slider-labels"><span>Asam (4.0)</span><span>Basa (9.0)</span></div>
+        </div>
+        <div class="mf-mini" id="mf-ph"></div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-header">
+          <label for="kelembaban">Kelembaban Tanah</label>
+          <span class="value-badge" id="kelembaban-val">50 <small>%</small></span>
+        </div>
+        <div class="slider-track">
+          <input type="range" id="kelembaban" min="0" max="100" value="50" step="1">
+          <div class="slider-labels"><span>Kering (0%)</span><span>Basah (100%)</span></div>
+        </div>
+        <div class="mf-mini" id="mf-kelembaban"></div>
+      </div>
+
+      <button class="btn-hitung" id="btn-hitung">
+        <span>Hitung Dosis Pupuk</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- OUTPUT CARD -->
+    <div class="card output-card" id="output-card">
+      <div class="card-label">02 · Hasil Rekomendasi</div>
+
+      <div class="result-idle" id="result-idle">
+        <div class="idle-icon">◎</div>
+        <p>Atur parameter tanah di sebelah kiri, lalu klik <strong>Hitung Dosis Pupuk</strong> untuk mendapatkan rekomendasi.</p>
+      </div>
+
+      <div class="result-content hidden" id="result-content">
+        <div class="dosis-display">
+          <div class="dosis-number" id="dosis-number">—</div>
+          <div class="dosis-unit">kg / hektar</div>
+          <div class="dosis-badge" id="dosis-badge">—</div>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="gauge-bar">
+            <div class="gauge-fill" id="gauge-fill"></div>
+            <div class="gauge-labels">
+              <span>0</span><span>75</span><span>150</span><span>225</span><span>300</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="saran-box" id="saran-box">
+          <div class="saran-icon">⚑</div>
+          <p id="saran-text">—</p>
+        </div>
+
+        <div class="mf-section">
+          <div class="mf-section-label">Derajat Keanggotaan Output</div>
+          <div class="output-mf-bars" id="output-mf-bars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUZZY PROCESS SECTION -->
+  <section class="process-section">
+    <div class="card process-card">
+      <div class="card-label">03 · Alur Proses Fuzzy</div>
+      <div class="process-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Fuzzifikasi</div>
+            <div class="step-desc">Input crisp (angka) diubah menjadi derajat keanggotaan pada setiap himpunan fuzzy menggunakan fungsi segitiga & trapesium.</div>
+          </div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Inferensi Mamdani</div>
+            <div class="step-desc">27 aturan IF-THEN dievaluasi. Setiap aturan menggunakan operator AND (min). Hasil diagregasi dengan operator OR (max).</div>
+          </div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Defuzzifikasi</div>
+            <div class="step-desc">Metode Centroid (Center of Gravity) mengubah himpunan fuzzy output menjadi satu nilai crisp: dosis pupuk dalam kg/ha.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>AgroFuzzy · Sistem Pakar Kecerdasan Buatan · Fuzzy Mamdani</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
